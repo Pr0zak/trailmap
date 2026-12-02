@@ -341,7 +341,7 @@ internal fun SystemHeader(system: TrailSystem, ridden: Int? = null, condition: T
             Icon(Icons.Filled.Forest, contentDescription = null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.size(10.dp))
             Column(Modifier.weight(1f)) {
-                Text(system.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                Text(system.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
                     "${system.trails.size} ${if (system.trails.size == 1) "trail" else "trails"} · %.1f mi".format(system.totalMiles) +
                         (if (ridden != null) " · $ridden ridden" else ""),
@@ -356,11 +356,12 @@ internal fun SystemHeader(system: TrailSystem, ridden: Int? = null, condition: T
     }
 }
 
-/** Difficulty-range pill for a trail system, e.g. "● – ◆" coloured by its hardest trail. */
+/** Difficulty range of a trail system, "Easy to Advanced", on a plate in its hardest trail's colour. */
 @Composable
 internal fun LevelRangeChip(min: DifficultyTier?, max: DifficultyTier?) {
     if (min == null || max == null) return
-    DifficultyPill(max, if (min == max) "${max.symbol} ${max.label}" else "${min.symbol} – ${max.symbol}")
+    // Words, not "● – ◆": the glyphs meant something only to a reader who knew the set.
+    DifficultyPill(max, if (min == max) "${max.symbol} ${max.label}" else "${min.label} to ${max.label}")
 }
 
 /**

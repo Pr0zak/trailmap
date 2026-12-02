@@ -173,10 +173,10 @@ private fun LastLoadSummary(lines: List<LogLine>, modifier: Modifier = Modifier)
     val mirror = lines.firstOrNull { it.tag == "http" && " OK " in it.message }?.message?.substringBefore(" OK ")
     Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainer, modifier = modifier.fillMaxWidth()) {
         Row(Modifier.padding(14.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-            SummaryItem(ms?.let { "%.1f s".format(it / 1000.0) } ?: "—", "last load")
-            SummaryItem(trails ?: "—", "trails")
-            SummaryItem(mirror?.removePrefix("overpass.")?.removePrefix("maps.") ?: "—", "mirror")
-            lines.count { it.error }.let { SummaryItem("$it", if (it == 1) "error" else "errors") }
+            SummaryItem(ms?.let { "%.1f s".format(it / 1000.0) } ?: "—", "Last load")
+            SummaryItem(trails ?: "—", "Trails")
+            SummaryItem(mirror?.removePrefix("overpass.")?.removePrefix("maps.") ?: "—", "Mirror")
+            lines.count { it.error }.let { SummaryItem("$it", if (it == 1) "Error" else "Errors") }
         }
     }
 }

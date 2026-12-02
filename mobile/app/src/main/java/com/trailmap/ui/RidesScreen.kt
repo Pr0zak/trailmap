@@ -365,7 +365,7 @@ fun AddToRideDialog(
             },
             confirmButton = {},
             dismissButton = {
-                TextButton(onClick = { onDismiss() }) { Text("Close") }
+                TextButton(onClick = { onDismiss() }) { Text("Cancel") }
             },
         )
     }

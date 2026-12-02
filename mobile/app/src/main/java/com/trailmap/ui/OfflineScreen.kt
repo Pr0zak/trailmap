@@ -292,7 +292,7 @@ internal fun OfflineContent(
                     } else {
                         val minZoom = max(10.0, floor(vb.zoom)).coerceAtMost(MAX_TILE_ZOOM).toInt()
                         "About ${formatCount(tileCount(vb.north, vb.south, vb.east, vb.west, minZoom, MAX_TILE_ZOOM.toInt()))} " +
-                            "map tiles · zoom $minZoom–${MAX_TILE_ZOOM.toInt()} · plus its states' trails"
+                            "map tiles at zoom $minZoom–${MAX_TILE_ZOOM.toInt()}, and the trails of the states it touches"
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -412,7 +412,7 @@ private fun TrailPackCard(ui: TrailsUiState, onOpenStates: () -> Unit, onCheck: 
                 } else {
                     megabytes(onPhone.sumOf { it.bytes }) +
                         (osmDate(onPhone.mapNotNull { it.osmTimestamp }.minOrNull())?.let { " · OpenStreetMap data from $it" } ?: "") +
-                        ". Loads there are instant and work offline."
+                        ". Instant loading in those states, even offline."
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -449,8 +449,8 @@ private fun OldTrailDataCard(bytes: Long, onClear: () -> Unit) {
 private fun StorageSummary(areas: List<OfflineAreaUi>) {
     Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-            SummaryStat("${areas.size}", if (areas.size == 1) "offline map" else "offline maps")
-            SummaryStat(formatCount(areas.sumOf { it.completedTiles }), "map tiles")
+            SummaryStat("${areas.size}", if (areas.size == 1) "Offline map" else "Offline maps")
+            SummaryStat(formatCount(areas.sumOf { it.completedTiles }), "Map tiles")
         }
     }
 }

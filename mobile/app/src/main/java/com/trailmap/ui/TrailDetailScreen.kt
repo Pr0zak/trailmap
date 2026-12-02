@@ -418,6 +418,8 @@ private fun LevelRow(trail: Trail, onSetLevel: (Trail, DifficultyTier?) -> Unit)
             when {
                 trail.userLevel != null -> "Level set by you"
                 trail.level == null && trail.mtbScale == null -> "No level on the map"
+                // The one place the S code is spelled out: the badges carry it everywhere else.
+                trail.mtbScale != null -> "Level from OpenStreetMap, S${trail.mtbScale} on its 0 to 6 singletrack scale"
                 else -> "Level from OpenStreetMap"
             },
             style = MaterialTheme.typography.bodyMedium,

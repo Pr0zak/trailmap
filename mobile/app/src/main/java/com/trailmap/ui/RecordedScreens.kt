@@ -195,7 +195,11 @@ internal fun RecordedList(
         if (shown.isEmpty()) {
             item(key = "empty") {
                 Text(
-                    "Nothing with a GPS track here yet.",
+                    when (filter) {
+                        RecordedFilter.ALL -> "No activities with a GPS track yet."
+                        RecordedFilter.RIDES -> "No rides with a GPS track yet."
+                        RecordedFilter.ON_FOOT -> "No walks or hikes with a GPS track yet."
+                    },
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(vertical = 24.dp),
                 )

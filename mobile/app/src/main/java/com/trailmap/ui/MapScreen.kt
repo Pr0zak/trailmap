@@ -603,7 +603,7 @@ internal fun BoxScope.MapOverlays(
             }
 
             val notice = ui.error
-                ?: "Offline — showing saved trails".takeIf { ui.servingStale && !ui.loading }
+                ?: "Offline, showing saved trails".takeIf { ui.servingStale && !ui.loading }
             notice?.let { msg ->
                 Surface(
                     shape = RoundedCornerShape(12.dp),
@@ -1072,8 +1072,8 @@ private fun TrailPeekCard(
             VisitLine(visits, Modifier.padding(top = 6.dp))
             Spacer(Modifier.size(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-                PeekStat("%.1f mi".format(trail.lengthMiles), "length")
-                PeekStat("%.1f mi".format(trail.distanceMiles), "away")
+                PeekStat("%.1f mi".format(trail.lengthMiles), "Length")
+                PeekStat("%.1f mi".format(trail.distanceMiles), "Away")
             }
             Spacer(Modifier.size(12.dp))
             Row(Modifier.padding(end = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
