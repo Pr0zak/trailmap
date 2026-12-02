@@ -25,7 +25,7 @@ class Prefs(context: Context) {
     /**
      * What the map's trail lines are coloured by, "DIFFICULTY" or "SURFACE", kept per mode:
      * ALL opens on surface, the question the app exists for; MTB on difficulty. One global key,
-     * as before 0.30.0, meant a first launch drew every unrated greenway grey under a seven-row
+     * as shipped in 0.29.0, meant a first launch drew every unrated greenway grey under a seven-row
      * difficulty legend. The old global value, if one was saved, seeds the MTB key only.
      */
     fun colorBy(mtb: Boolean): String {

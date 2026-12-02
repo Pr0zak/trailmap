@@ -117,12 +117,17 @@ internal fun ConditionChip(status: TrailStatus, modifier: Modifier = Modifier) {
     }
 }
 
-/** The condition as text and outline: its fill colour on paper, a lighter one on pine (both at least 4.5:1). */
-internal fun TrailCondition.textColor(dark: Boolean): Color = if (!dark) color else when (this) {
-    TrailCondition.OPEN -> Color(0xFF66BB6A)
-    TrailCondition.DELAYED -> Color(0xFFFFB74D)
-    TrailCondition.CLOSED -> Color(0xFFEF5350)
-    TrailCondition.UNKNOWN -> Color(0xFF9E9E9E)
+/**
+ * The condition as text and outline. Darker than the fill colours by day and lighter by night,
+ * chosen so each holds at least 4.5:1 on every ground the plate sits on: paper, the white
+ * peek card, the grey condition card and the MTB system header (light `surfaceContainer`,
+ * dark `surfaceContainerHigh`). The fills themselves fell to 3.9:1 on the grey card.
+ */
+internal fun TrailCondition.textColor(dark: Boolean): Color = when (this) {
+    TrailCondition.OPEN -> if (dark) Color(0xFF66BB6A) else Color(0xFF1B5E20)
+    TrailCondition.DELAYED -> if (dark) Color(0xFFFFB74D) else Color(0xFF6F4500)
+    TrailCondition.CLOSED -> if (dark) Color(0xFFF26D6B) else Color(0xFFB71C1C)
+    TrailCondition.UNKNOWN -> if (dark) Color(0xFF9E9E9E) else Color(0xFF555555)
 }
 
 /** A chip plus "Rain · Sep 25", for a system header or the detail screen. */

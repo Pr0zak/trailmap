@@ -92,7 +92,6 @@ internal fun radiusOptions(mode: MapMode) = if (mode == MapMode.MTB) listOf(10, 
 
 // Five chips that fit one row: "Minimum length" above them carries the "at least".
 private val LENGTH_OPTIONS = listOf("Any" to 0.0, "1 mi" to 1.0, "3 mi" to 3.0, "5 mi" to 5.0, "10 mi" to 10.0)
-private val SHOWN_SURFACES = listOf(SurfaceType.PAVED, SurfaceType.GRAVEL, SurfaceType.DIRT)
 
 /**
  * How many filters differ from their defaults — the number on the Filters badge. Radius and
@@ -253,10 +252,10 @@ internal fun FilterSheetContent(ui: TrailsUiState, filters: FilterActions, onDon
             // Chips fill only when narrowed: every surface on is the default and reads as nothing
             // chosen, and a tap on one then picks it (see TrailsViewModel.toggleSurface). Six
             // filled chips on the default sheet looked like six active filters.
-            val anySurface = SHOWN_SURFACES.all { it in ui.selectedSurfaces }
+            val anySurface = SURFACE_CHOICES.all { it in ui.selectedSurfaces }
             SheetLabel("Surface")
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                SHOWN_SURFACES.forEach { surface ->
+                SURFACE_CHOICES.forEach { surface ->
                     FilterChip(
                         selected = !anySurface && surface in ui.selectedSurfaces,
                         onClick = { filters.toggleSurface(surface) },

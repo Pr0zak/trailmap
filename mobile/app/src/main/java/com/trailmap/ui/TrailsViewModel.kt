@@ -132,6 +132,26 @@ enum class MapTheme { SYSTEM, LIGHT, DARK }
  */
 enum class ColorBy(val label: String) { DIFFICULTY("Difficulty"), SURFACE("Surface") }
 
+/** The surfaces the Filters sheet offers as chips; UNKNOWN rides along with the default only. */
+val SURFACE_CHOICES: Set<SurfaceType> = setOf(SurfaceType.PAVED, SurfaceType.GRAVEL, SurfaceType.DIRT)
+
+/**
+ * A chip row that picks rather than toggles off. With [all] chosen (the default, drawn as
+ * nothing chosen) a tap narrows to [tapped]; another tap adds a second; tapping the last one
+ * chosen, or ending up with every [shown] chip on, goes back to [all]. That last rule matters
+ * when [all] holds a choice the row has no chip for (the untagged surface): without it, picking
+ * Gravel, Paved and Dirt one by one left a set that drew as nothing chosen yet hid untagged
+ * trails and counted on the badge, and the next tap took a surface away again.
+ */
+internal fun <T> pickChoice(current: Set<T>, tapped: T, all: Set<T>, shown: Set<T> = all): Set<T> {
+    val next = when {
+        current == all -> setOf(tapped)
+        tapped in current -> current - tapped
+        else -> current + tapped
+    }
+    return if (next.isEmpty() || next.containsAll(shown)) all else next
+}
+
 /** A one-shot camera move request: where to go, and at what zoom (null = keep current). */
 data class CameraTarget(val point: GeoPoint, val zoom: Double? = null)
 
@@ -1573,19 +1593,13 @@ class TrailsViewModel(app: Application) : AndroidViewModel(app) {
      * on the default sheet hid gravel. Untagged surfaces ride along only with the default.
      */
     fun toggleSurface(s: SurfaceType) = _state.update {
-        it.copy(selectedSurfaces = pick(it.selectedSurfaces, s, TrailsUiState().selectedSurfaces))
-    }
-
-    private fun <T> pick(current: Set<T>, tapped: T, all: Set<T>): Set<T> = when {
-        current == all -> setOf(tapped)
-        tapped in current -> (current - tapped).ifEmpty { all }
-        else -> current + tapped
+        it.copy(selectedSurfaces = pickChoice(it.selectedSurfaces, s, TrailsUiState().selectedSurfaces, SURFACE_CHOICES))
     }
 
     fun setHorseTrails(f: HorseTrailFilter) = _state.update { it.copy(horseTrails = f) }
 
     fun toggleUse(u: UseType) = _state.update {
-        it.copy(selectedUses = pick(it.selectedUses, u, TrailsUiState().selectedUses))
+        it.copy(selectedUses = pickChoice(it.selectedUses, u, TrailsUiState().selectedUses))
     }
 
     // --- Your activity, from myvitals ---------------------------------------------------------
