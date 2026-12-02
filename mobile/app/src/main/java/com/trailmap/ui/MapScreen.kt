@@ -817,7 +817,7 @@ private fun trailCount(n: Int) = if (n == 1) "1 trail" else "$n trails"
 @Composable
 private fun StatusPill(text: String) {
     Surface(
-        shape = RoundedCornerShape(50),
+        shape = SignShape,
         color = MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.92f),
         shadowElevation = 2.dp,
     ) {
@@ -1155,7 +1155,7 @@ internal fun AmenityPeekCard(amenity: Amenity, onClose: () -> Unit, modifier: Mo
     ) {
         Column(Modifier.padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(amenity.kind.glyph, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(end = 8.dp))
+                Icon(amenity.kind.icon, contentDescription = null, Modifier.padding(end = 10.dp).size(26.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 Column(Modifier.weight(1f)) {
                     Text(
                         amenity.name ?: amenity.kind.label,

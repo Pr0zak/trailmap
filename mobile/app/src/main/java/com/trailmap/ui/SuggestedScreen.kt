@@ -32,6 +32,7 @@ import com.trailmap.data.DifficultyTier
 import com.trailmap.data.SuggestedRide
 import androidx.compose.foundation.layout.width
 import kotlin.math.roundToInt
+import androidx.compose.foundation.BorderStroke
 
 /**
  * Rides → Suggested: rides you repeat (from myvitals) and named routes around the map. Both
@@ -89,7 +90,7 @@ private fun SectionHeader(title: String, subtitle: String) = Column(Modifier.pad
 
 @Composable
 private fun Hint(text: String, action: @Composable () -> Unit = {}) = Surface(
-    shape = RoundedCornerShape(16.dp),
+    shape = MaterialTheme.shapes.medium,
     color = MaterialTheme.colorScheme.surfaceContainer,
     modifier = Modifier.fillMaxWidth(),
 ) {
@@ -102,7 +103,13 @@ private fun Hint(text: String, action: @Composable () -> Unit = {}) = Surface(
 /** One suggestion: name and length, the trails in order, how hard it gets, Save / Show on map. */
 @Composable
 internal fun SuggestionCard(s: SuggestedRide, onSave: (SuggestedRide) -> Unit, onPreview: (SuggestedRide) -> Unit) {
-    Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
+    // The same white plate as the Planned tab's ride cards: adjacent tabs wore two different cards.
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
         Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 6.dp)) {
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(
@@ -162,7 +169,7 @@ private fun LevelMixBar(mix: Map<DifficultyTier?, Double>) {
         else -> tier.color
     }
     Column {
-        Row(Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(50))) {
+        Row(Modifier.fillMaxWidth().height(8.dp).clip(BarShape)) {
             ordered.forEach { (tier, m) ->
                 Box(Modifier.weight((m / total).toFloat()).height(8.dp).background(colorOf(tier)))
             }

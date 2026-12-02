@@ -297,7 +297,7 @@ private fun OfferHost(offer: MyVitalsOffer) {
  */
 @Composable
 private fun OfferCard(offer: MyVitalsOffer, busy: Boolean, error: String?, onAccept: () -> Unit, onDismiss: () -> Unit) {
-    Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.fillMaxWidth()) {
+    Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(start = 16.dp, end = 8.dp, top = 16.dp, bottom = 8.dp)) {
             Row(Modifier.padding(end = 8.dp), verticalAlignment = Alignment.Top) {
                 Icon(
@@ -348,7 +348,7 @@ private fun OfferCard(offer: MyVitalsOffer, busy: Boolean, error: String?, onAcc
 /** The myvitals app sent the connection trailmap already uses: nothing to switch, just say so. */
 @Composable
 private fun AlreadyConnectedNote(offer: MyVitalsOffer, onDismiss: () -> Unit) {
-    Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.fillMaxWidth()) {
+    Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Filled.CheckCircle, contentDescription = null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
             Spacer(Modifier.width(12.dp))
@@ -372,7 +372,7 @@ private fun Connected(
 ) {
     var confirmDisconnect by rememberSaveable { mutableStateOf(false) }
     val v = ui.myVitals
-    Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
+    Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainer) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text("Connected", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Text(v.url, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

@@ -398,7 +398,7 @@ internal fun OfflineContent(
 @Composable
 private fun TrailPackCard(ui: TrailsUiState, onOpenStates: () -> Unit, onCheck: () -> Unit) {
     val onPhone = ui.packStates.filter { it.installed }
-    Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
+    Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
                 if (onPhone.isEmpty()) "Trail data by state" else "${onPhone.joinToString(", ") { it.name }} trails on this phone",
@@ -429,7 +429,7 @@ private fun TrailPackCard(ui: TrailsUiState, onOpenStates: () -> Unit, onCheck: 
 /** Trail data 0.16.0 and earlier saved per area. The state packs hold those trails now. */
 @Composable
 private fun OldTrailDataCard(bytes: Long, onClear: () -> Unit) {
-    Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
+    Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("Old trail downloads · ${megabytes(bytes)}", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
@@ -447,7 +447,7 @@ private fun OldTrailDataCard(bytes: Long, onClear: () -> Unit) {
 /** Offline map areas and tiles held. */
 @Composable
 private fun StorageSummary(areas: List<OfflineAreaUi>) {
-    Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
+    Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
             SummaryStat("${areas.size}", if (areas.size == 1) "offline map" else "offline maps")
             SummaryStat(formatCount(areas.sumOf { it.completedTiles }), "map tiles")
@@ -464,7 +464,7 @@ private fun SummaryStat(value: String, label: String) = Column {
 /** A map download in progress. Retry restarts an area that has stalled. */
 @Composable
 private fun DownloadCard(area: OfflineAreaUi, onRetry: () -> Unit, onDelete: () -> Unit) {
-    Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.fillMaxWidth()) {
+    Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(

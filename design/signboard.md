@@ -47,6 +47,14 @@ everywhere (`tnum`) so mileage columns align.
 its own to a pill), 12 dp on cards and the search plate, 16 dp on sheets and the peek card, 4 dp on
 badges and the blaze.
 
+Cards (12 dp, `MaterialTheme.shapes.medium`) come in two plates: the white plate with a hairline for
+the things you pick from (planned rides, suggestions), the grey `surfaceContainer` plate for a
+grouping on a page (stats, an offer, a download). Bars are 2 dp like the blaze (`BarShape`).
+Trail conditions are outlined 4 dp plates in their colour, text and rim with no fill: a state, not
+a level, and "Open" fills the same green as the "Easy" badge. The saved star on a band uses the
+night gold in both themes (`StarGoldOnBand`), since the band is dark in both. Amenities carry drawn
+Material icons, not emoji, except the map's bitmap discs.
+
 ## Layout
 
 ```

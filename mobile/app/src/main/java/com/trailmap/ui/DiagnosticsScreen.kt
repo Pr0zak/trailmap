@@ -171,7 +171,7 @@ private fun LastLoadSummary(lines: List<LogLine>, modifier: Modifier = Modifier)
     val ms = load?.message?.removePrefix("done in ")?.substringBefore(" ms")?.toLongOrNull()
     val trails = load?.message?.substringAfter("ms, ", "")?.substringBefore(" trails", "")?.takeIf { it.isNotEmpty() }
     val mirror = lines.firstOrNull { it.tag == "http" && " OK " in it.message }?.message?.substringBefore(" OK ")
-    Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainer, modifier = modifier.fillMaxWidth()) {
+    Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainer, modifier = modifier.fillMaxWidth()) {
         Row(Modifier.padding(14.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
             SummaryItem(ms?.let { "%.1f s".format(it / 1000.0) } ?: "—", "last load")
             SummaryItem(trails ?: "—", "trails")

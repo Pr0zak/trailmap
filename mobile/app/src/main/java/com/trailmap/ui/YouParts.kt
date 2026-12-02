@@ -39,6 +39,7 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import androidx.compose.foundation.border
 
 /*
  * Pieces shared by every screen that shows your own activity from myvitals: the visit line on
@@ -97,19 +98,31 @@ internal fun VisitLine(v: TrailVisits?, modifier: Modifier = Modifier) {
 /** "Closed" on red, "Open" on green, and so on. */
 @Composable
 internal fun ConditionChip(status: TrailStatus, modifier: Modifier = Modifier) {
+    // An outlined plate, not a filled pill: a state, not a level. "Open" fills the same green
+    // as the "Easy" badge, so squaring the fill would have made the two identical; the outline
+    // keeps the condition's colour and tells them apart. Text in the colour, lifted at night.
+    val color = status.condition.textColor(darkTheme())
     Box(
         modifier
-            .clip(RoundedCornerShape(50))
-            .background(status.condition.color)
-            .padding(horizontal = 10.dp, vertical = 3.dp),
+            .clip(BadgeShape)
+            .border(1.5.dp, color, BadgeShape)
+            .padding(horizontal = 8.dp, vertical = 3.dp),
     ) {
         Text(
             status.condition.label,
             style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.Bold,
-            color = Color.White,
+            color = color,
         )
     }
+}
+
+/** The condition as text and outline: its fill colour on paper, a lighter one on pine (both at least 4.5:1). */
+internal fun TrailCondition.textColor(dark: Boolean): Color = if (!dark) color else when (this) {
+    TrailCondition.OPEN -> Color(0xFF66BB6A)
+    TrailCondition.DELAYED -> Color(0xFFFFB74D)
+    TrailCondition.CLOSED -> Color(0xFFEF5350)
+    TrailCondition.UNKNOWN -> Color(0xFF9E9E9E)
 }
 
 /** A chip plus "Rain · Sep 25", for a system header or the detail screen. */
@@ -135,12 +148,12 @@ internal fun ConditionLine(status: TrailStatus, modifier: Modifier = Modifier) {
 @Composable
 internal fun CoverageBar(fraction: Double, dark: Boolean, modifier: Modifier = Modifier) {
     Box(
-        modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(50))
+        modifier.fillMaxWidth().height(8.dp).clip(BarShape)
             .background(MaterialTheme.colorScheme.surfaceContainerHighest),
     ) {
         Box(
             Modifier.fillMaxWidth(fraction.toFloat().coerceIn(0f, 1f)).height(8.dp)
-                .clip(RoundedCornerShape(50)).background(youColor(dark)),
+                .clip(BarShape).background(youColor(dark)),
         )
     }
 }

@@ -304,7 +304,7 @@ internal fun RecordedRideContent(
         Column(Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState())) {
             TrackPreview(track, (trails as? RecordedTrails.Ready)?.trails.orEmpty())
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
+                Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainer) {
                     Row(Modifier.fillMaxWidth().padding(vertical = 14.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
                         RecStat(track.distanceMiles?.let { "%.1f mi".format(it) } ?: "—", "Distance")
                         RecStat(track.durationS.takeIf { it > 0 }?.let { duration(it) } ?: "—", "Time")

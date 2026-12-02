@@ -72,6 +72,8 @@ import com.trailmap.data.TrailSystem
 import com.trailmap.data.TrailVisits
 import com.trailmap.data.UseType
 import kotlin.math.roundToInt
+import androidx.compose.ui.graphics.luminance
+import com.trailmap.ui.theme.StarGoldOnBand
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -147,7 +149,7 @@ internal fun TrailListContent(
                                 if (ui.showSavedOnly) Icons.Filled.Star else Icons.Filled.StarBorder,
                                 contentDescription = if (ui.showSavedOnly) "Showing saved only" else "Show saved only",
                                 tint = if (ui.showSavedOnly) {
-                                    MaterialTheme.colorScheme.secondary
+                                    StarGoldOnBand
                                 } else {
                                     MaterialTheme.colorScheme.inverseOnSurface
                                 },
@@ -458,15 +460,23 @@ fun LevelBadge(level: DifficultyTier?, scale: Int?, modifier: Modifier = Modifie
 /** Badges share the blaze's corner radius, so a row of them reads as one set of markers. */
 internal val BadgeShape = RoundedCornerShape(4.dp)
 
-/** A plate in [difficulty]'s sign colour; the white one gets an outline to show on a light card. */
+/**
+ * A plate in [difficulty]'s sign colour. The white one gets a dark rim to show on a light card,
+ * and the black ones a light rim at night, where #1A1A1A on pine was 1.06:1 and vanished.
+ */
 @Composable
 private fun DifficultyPill(difficulty: DifficultyTier, text: String, modifier: Modifier = Modifier) {
     val shape = BadgeShape
+    val rim = when {
+        difficulty.outlined -> Color(0xFF555555)
+        darkTheme() && difficulty.color.luminance() < 0.08f -> MaterialTheme.colorScheme.outline
+        else -> null
+    }
     Box(
         modifier
             .clip(shape)
             .background(difficulty.color)
-            .then(if (difficulty.outlined) Modifier.border(1.dp, Color(0xFF555555), shape) else Modifier)
+            .then(if (rim != null) Modifier.border(1.dp, rim, shape) else Modifier)
             .padding(horizontal = 8.dp, vertical = 3.dp),
     ) {
         Text(

@@ -24,6 +24,12 @@ val Pine = Color(0xFF0E1511)
 /** The saved star, and nothing else. */
 val StarGold = Color(0xFFA9780E)
 
+/**
+ * The saved star on a signboard band. The band is dark in both themes, and the light
+ * theme's star gold sat on it at 3.9:1, muddy in sun; the night gold reads at 9:1.
+ */
+val StarGoldOnBand = Color(0xFFE8C27A)
+
 /** Kept for the map's surface legend and badges, which carry data colours, not chrome. */
 val TrailGreen = Color(0xFF2E7D4F)
 val TrailGreenDark = Color(0xFF1B5E3A)

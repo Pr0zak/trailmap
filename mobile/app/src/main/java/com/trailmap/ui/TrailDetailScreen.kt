@@ -89,6 +89,7 @@ import com.trailmap.data.TrailVisits
 import com.trailmap.data.DifficultyTier
 import com.trailmap.data.UseType
 import kotlin.math.roundToInt
+import com.trailmap.ui.theme.StarGoldOnBand
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -199,7 +200,7 @@ internal fun TrailDetailContent(
                                 if (saved) Icons.Filled.Star else Icons.Filled.StarBorder,
                                 contentDescription = if (saved) "Remove from saved" else "Save trail",
                                 tint = if (saved) {
-                                    MaterialTheme.colorScheme.secondary
+                                    StarGoldOnBand
                                 } else {
                                     MaterialTheme.colorScheme.inverseOnSurface
                                 },
@@ -283,7 +284,7 @@ internal fun TrailDetailContent(
                 // Your own average for this kind of trail when myvitals has one; otherwise flat
                 // 10 mph by bike and 3 on foot.
                 val pace = ui.pace?.forTrail(trail)
-                Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
+                Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainer) {
                     Column(Modifier.fillMaxWidth().padding(vertical = 14.dp)) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                             Stat("%.1f mi".format(trail.lengthMiles), "Length")
@@ -387,13 +388,21 @@ private fun AtThisTrail(nearby: List<Amenity>) {
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            // Sign plates with drawn icons, not pills with emoji: the notes allow pills nowhere,
+            // and the emoji brought blue and brown into the chrome and varied by device font.
             nearby.groupBy { it.kind }.forEach { (kind, list) ->
-                Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surfaceContainer) {
-                    Text(
-                        "${kind.glyph}  ${kind.label}" + if (list.size > 1) " ×${list.size}" else "",
-                        style = MaterialTheme.typography.labelLarge,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                    )
+                Surface(shape = SignShape, color = MaterialTheme.colorScheme.surfaceContainer) {
+                    Row(
+                        Modifier.padding(start = 10.dp, end = 12.dp, top = 6.dp, bottom = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(kind.icon, contentDescription = null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            kind.label + if (list.size > 1) " ×${list.size}" else "",
+                            style = MaterialTheme.typography.labelLarge,
+                        )
+                    }
                 }
             }
         }
@@ -494,7 +503,7 @@ private fun MaintainedBy(trail: Trail) {
 private fun ConditionCard(status: TrailStatus) {
     val context = LocalContext.current
     Surface(
-        shape = RoundedCornerShape(16.dp),
+        shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surfaceContainer,
         // Only an http(s) page opens: the address comes from the server.
         onClick = {
@@ -555,7 +564,7 @@ private fun YourRidesHere(
     }
     var expanded by rememberSaveable(trail.id) { mutableStateOf(startExpanded) }
     Surface(
-        shape = RoundedCornerShape(16.dp),
+        shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = Modifier.fillMaxWidth(),
     ) {
@@ -797,7 +806,7 @@ private fun RoutePreview(trail: Trail, marker: () -> GeoPoint?, onShowOnMap: () 
         )
         Surface(
             onClick = onShowOnMap,
-            shape = RoundedCornerShape(50),
+            shape = SignShape,
             color = MaterialTheme.colorScheme.surfaceContainerLowest,
             shadowElevation = 2.dp,
             modifier = Modifier.align(Alignment.BottomEnd).padding(10.dp),
