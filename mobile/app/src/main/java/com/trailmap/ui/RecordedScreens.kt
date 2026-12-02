@@ -73,38 +73,43 @@ import kotlin.math.min
  * and the screen for a single activity with the trails it went along.
  */
 
-/** One recorded activity: what it was, when, how far and how long. */
+/**
+ * One recorded activity, as a kiosk-table row like the Trails list: the kind's icon in the
+ * blaze's slot, name and date on the left, distance and time as a figure column on the right.
+ * It used to join date, distance, time and speed into one dotted line, the shape the Signboard
+ * notes name as the old look's fault; the speed is on the activity's own screen.
+ */
 @Composable
 internal fun RecordedRow(rec: RecordedTrack, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Row(
-        modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 8.dp),
+        modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
-            Modifier.size(36.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(rec.kind.icon, contentDescription = rec.kind.label, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
-        }
+        Icon(rec.kind.icon, contentDescription = rec.kind.label, Modifier.size(22.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(
                 rec.name ?: rec.kind.label,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.SemiBold,
+                style = MaterialTheme.typography.titleMedium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                listOfNotNull(
-                    shortDate(rec.start),
-                    rec.distanceMiles?.let { "%.1f mi".format(it) },
-                    rec.durationS.takeIf { it > 0 }?.let { duration(it) },
-                    rec.mph?.let { "%.1f mph".format(it) },
-                ).joinToString(" · "),
-                style = MaterialTheme.typography.bodySmall,
+                shortDate(rec.start),
+                style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+        Spacer(Modifier.width(12.dp))
+        Column(horizontalAlignment = Alignment.End) {
+            Text(
+                rec.distanceMiles?.let { "%.1f mi".format(it) } ?: "—",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+            )
+            rec.durationS.takeIf { it > 0 }?.let {
+                Text(duration(it), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
     }
 }
@@ -353,17 +358,19 @@ private fun TrailOnTrackRow(number: Int, t: TrailOnTrack, onClick: () -> Unit) {
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(t.trail.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(t.trail.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Dot(t.trail.surface.color, 8)
                 Spacer(Modifier.width(6.dp))
-                Text(
-                    "${t.trail.surface.label} · %.1f of %.1f mi".format(t.coveredMeters / 1609.344, t.trail.lengthMiles),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                LevelBadge(t.trail.level, t.trail.mtbScale, Modifier.padding(start = 6.dp))
+                Text(t.trail.surface.label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                LevelBadge(t.trail.level, t.trail.mtbScale, Modifier.padding(start = 8.dp))
             }
+        }
+        Spacer(Modifier.width(12.dp))
+        // How much of the trail the track covered, as the row's figure column.
+        Column(horizontalAlignment = Alignment.End) {
+            Text("%.1f mi".format(t.coveredMeters / 1609.344), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text("of %.1f mi".format(t.trail.lengthMiles), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

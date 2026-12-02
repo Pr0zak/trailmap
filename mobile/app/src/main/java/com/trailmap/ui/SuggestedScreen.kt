@@ -30,6 +30,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.trailmap.data.DifficultyTier
 import com.trailmap.data.SuggestedRide
+import androidx.compose.foundation.layout.width
+import kotlin.math.roundToInt
 
 /**
  * Rides → Suggested: rides you repeat (from myvitals) and named routes around the map. Both
@@ -143,25 +145,41 @@ internal fun SuggestionCard(s: SuggestedRide, onSave: (SuggestedRide) -> Unit, o
     }
 }
 
-/** How much of the ride is each level, in sign colours; unrated in grey. */
+/**
+ * How much of the ride is each level, in sign colours, unrated in grey, with a key under it
+ * ("● Easy 60%  ◆ Advanced 40%"). The key matters: the Planned tab's cards carry the same bar
+ * for surfaces, where green means paved, and one tab over it meant easy.
+ */
 @Composable
 private fun LevelMixBar(mix: Map<DifficultyTier?, Double>) {
     val total = mix.values.sum()
     if (total <= 0) return
-    Row(Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(50))) {
-        val ordered = DifficultyTier.entries.map { it as DifficultyTier? } + listOf(null)
-        ordered.forEach { tier ->
-            val m = mix[tier] ?: return@forEach
-            if (m <= 0) return@forEach
-            Box(
-                Modifier.weight((m / total).toFloat()).height(8.dp).background(
-                    when (tier) {
-                        null -> Color(0xFF9E9E9E)
-                        DifficultyTier.WHITE -> Color(0xFFE0E0E0)
-                        else -> tier.color
-                    },
-                ),
-            )
+    val ordered = (DifficultyTier.entries.map { it as DifficultyTier? } + listOf(null))
+        .mapNotNull { tier -> mix[tier]?.takeIf { it > 0 }?.let { tier to it } }
+    fun colorOf(tier: DifficultyTier?) = when (tier) {
+        null -> Color(0xFF9E9E9E)
+        DifficultyTier.WHITE -> Color(0xFFE0E0E0)
+        else -> tier.color
+    }
+    Column {
+        Row(Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(50))) {
+            ordered.forEach { (tier, m) ->
+                Box(Modifier.weight((m / total).toFloat()).height(8.dp).background(colorOf(tier)))
+            }
+        }
+        Spacer(Modifier.height(6.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            ordered.forEach { (tier, m) ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Dot(colorOf(tier), 8)
+                    Spacer(Modifier.width(4.dp))
+                    Text(
+                        "${tier?.label ?: "Unrated"} ${(m / total * 100).roundToInt()}%",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
         }
     }
 }

@@ -155,6 +155,14 @@ object Samples {
     // track would be, so the real matcher finds them. No real track is in here.
 
     private val now = System.currentTimeMillis()
+
+    /**
+     * The recordings' clock, pinned to 2026-11-05 15:40 UTC so the dates and times on the
+     * Recorded tab and the activity screen render the same on every record. They came from
+     * the wall clock, so recorded_ride.png changed on every run. Sync and condition times keep
+     * [now], since the screens measure those against the real clock as they render.
+     */
+    private const val RECORDED_AT = 1793893200000L
     private const val DAY = 24 * 3600 * 1000L
 
     /** [path] nudged [metres] north, as a recorded track runs beside the mapped line. */
@@ -162,7 +170,7 @@ object Samples {
 
     private fun rec(id: String, type: String, name: String?, daysAgo: Double, miles: Double, minutes: Int, vararg legs: List<GeoPoint>) =
         RecordedTrack(
-            id, type, name, now - (daysAgo * DAY).toLong(), minutes * 60, miles * 1609.344,
+            id, type, name, RECORDED_AT - (daysAgo * DAY).toLong(), minutes * 60, miles * 1609.344,
             RideMatchTest.encode(legs.flatMap { beside(it) }),
         )
 
@@ -203,7 +211,7 @@ object Samples {
             visits = visits.filterKeys { id -> base.trails.any { it.id == id } },
             visitsVersion = 1,
             conditions = conditions,
-            pace = PersonalPace.from(recorded, now),
+            pace = PersonalPace.from(recorded, RECORDED_AT),
         )
     }
 

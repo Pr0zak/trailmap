@@ -241,7 +241,8 @@ private fun RideCard(ride: Ride, onClick: () -> Unit) {
                 )
                 if (ride.trails.isNotEmpty()) {
                     Spacer(Modifier.size(10.dp))
-                    SurfaceMixBar(ride.surfaceMixTyped(), legend = false)
+                    // With its key: one tab over, the same bar shows levels, and green meant easy.
+                    SurfaceMixBar(ride.surfaceMixTyped())
                 }
             }
             Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)

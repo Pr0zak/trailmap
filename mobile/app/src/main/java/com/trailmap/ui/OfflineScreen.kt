@@ -324,18 +324,27 @@ internal fun OfflineContent(
                         ListItem(
                             headlineContent = { Text(preset.label) },
                             supportingContent = {
-                                val tiles = tileCount(preset.north, preset.south, preset.east, preset.west, preset.minZoom.toInt(), preset.maxZoom.toInt())
-                                Text(
-                                    if (done && trailsMissing) "Map saved · its trails aren't on the phone"
-                                    else "${preset.kind} · zoom ${preset.minZoom.toInt()}–${preset.maxZoom.toInt()} · ~${formatCount(tiles)} tiles",
-                                )
+                                Text(if (done && trailsMissing) "Map saved, its trails aren't on the phone" else preset.kind)
                             },
                             trailingContent = {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                // The size as a figure column: tiles, then the zoom range under it.
+                                val tiles = tileCount(preset.north, preset.south, preset.east, preset.west, preset.minZoom.toInt(), preset.maxZoom.toInt())
+                                Column(horizontalAlignment = Alignment.End) {
+                                    Text("~${formatCount(tiles)} tiles", style = MaterialTheme.typography.labelLarge)
+                                    Text(
+                                        "zoom ${preset.minZoom.toInt()}–${preset.maxZoom.toInt()}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                                Spacer(Modifier.width(12.dp))
                                 when {
                                     running -> CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
                                     done && trailsMissing -> TextButton(onClick = { onAddPresetTrails(preset) }) { Text("Add trails") }
                                     done -> Icon(Icons.Filled.CheckCircle, contentDescription = "Downloaded", tint = MaterialTheme.colorScheme.primary)
                                     else -> Icon(Icons.Filled.Download, contentDescription = "Download ${preset.label}")
+                                }
                                 }
                             },
                             colors = ListItemDefaults.colors(containerColor = Color.Transparent),

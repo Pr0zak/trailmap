@@ -327,7 +327,6 @@ private fun ReorderableTrails(
                         Text(
                             t.name,
                             style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -335,13 +334,15 @@ private fun ReorderableTrails(
                             val surface = runCatching { SurfaceType.valueOf(t.surface) }.getOrDefault(SurfaceType.UNKNOWN)
                             Dot(surface.color, 8)
                             Spacer(Modifier.width(6.dp))
-                            Text(
-                                "${surface.label} · %.1f mi · mile %.1f–%.1f".format(t.lengthMeters / METERS_PER_MILE, start, end),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            LevelBadge(DifficultyTier.byName(t.level), t.mtbScale, Modifier.padding(start = 6.dp))
+                            Text(surface.label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            LevelBadge(DifficultyTier.byName(t.level), t.mtbScale, Modifier.padding(start = 8.dp))
                         }
+                    }
+                    Spacer(Modifier.width(8.dp))
+                    // The leg's length, and where it falls in the ride, as the figure column.
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text("%.1f mi".format(t.lengthMeters / METERS_PER_MILE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Text("mile %.1f–%.1f".format(start, end), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     IconButton(onClick = { onRemoveTrail(t.id) }) {
                         Icon(Icons.Filled.Close, contentDescription = "Remove from ride", tint = MaterialTheme.colorScheme.onSurfaceVariant)
