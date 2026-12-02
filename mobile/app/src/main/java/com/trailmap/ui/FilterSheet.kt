@@ -3,6 +3,8 @@
 package com.trailmap.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -88,12 +90,15 @@ data class FilterActions(
 /** Radius choices per mode. Must match the ViewModel's defaults (5 mi ALL, 25 mi MTB). */
 internal fun radiusOptions(mode: MapMode) = if (mode == MapMode.MTB) listOf(10, 25, 40) else listOf(3, 5, 10)
 
-private val LENGTH_OPTIONS = listOf("Any" to 0.0, "1+ mi" to 1.0, "3+ mi" to 3.0, "5+ mi" to 5.0, "10+ mi" to 10.0)
+// Five chips that fit one row: "Minimum length" above them carries the "at least".
+private val LENGTH_OPTIONS = listOf("Any" to 0.0, "1 mi" to 1.0, "3 mi" to 3.0, "5 mi" to 5.0, "10 mi" to 10.0)
 private val SHOWN_SURFACES = listOf(SurfaceType.PAVED, SurfaceType.GRAVEL, SurfaceType.DIRT)
 
 /**
  * How many filters differ from their defaults — the number on the Filters badge. Radius and
- * mode aren't counted: they choose which trails exist, not which of them are hidden.
+ * mode aren't counted: they choose which trails exist, not which of them are hidden. Nor is
+ * the pan-load switch, a setting rather than a filter: counting it while Reset left it alone
+ * pinned the badge at 1 after a Reset.
  */
 internal fun activeFilterCount(ui: TrailsUiState): Int {
     val d = TrailsUiState()
@@ -103,7 +108,6 @@ internal fun activeFilterCount(ui: TrailsUiState): Int {
     if (ui.horseTrails != d.horseTrails) n++
     if (ui.minLengthMiles != d.minLengthMiles) n++
     if (ui.ridden != d.ridden) n++
-    if (!ui.autoLoadOnPan) n++
     return n
 }
 
@@ -189,19 +193,25 @@ fun ModeToggle(mode: MapMode, onSetMode: (MapMode) -> Unit, modifier: Modifier =
  * the auto-load switch. Changes apply as they're made; the button just closes the sheet.
  */
 @Composable
-fun FilterSheet(ui: TrailsUiState, filters: FilterActions, onDismiss: () -> Unit) {
+fun FilterSheet(
+    ui: TrailsUiState,
+    filters: FilterActions,
+    onDismiss: () -> Unit,
+    /** What the button counts: the map passes what it draws, the Trails list what it lists. */
+    count: Int = ui.filtered.size,
+) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
-        FilterSheetContent(ui, filters, onDone = onDismiss)
+        FilterSheetContent(ui, filters, onDone = onDismiss, count = count)
     }
 }
 
 /** The sheet's body, separate so it can be rendered without a window. */
 @Composable
-internal fun FilterSheetContent(ui: TrailsUiState, filters: FilterActions, onDone: () -> Unit) {
+internal fun FilterSheetContent(ui: TrailsUiState, filters: FilterActions, onDone: () -> Unit, count: Int = ui.filtered.size) {
     Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 20.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -213,110 +223,119 @@ internal fun FilterSheetContent(ui: TrailsUiState, filters: FilterActions, onDon
             TextButton(onClick = filters.reset, enabled = activeFilterCount(ui) > 0) { Text("Reset") }
         }
 
-        SheetLabel(if (ui.mode == MapMode.MTB) "Search within" else "List trails within")
-        val options = radiusOptions(ui.mode)
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            options.forEachIndexed { i, miles ->
-                SegmentedButton(
-                    selected = ui.radiusMiles.roundToInt() == miles,
-                    onClick = { filters.setRadiusMiles(miles) },
-                    shape = SegmentedButtonDefaults.itemShape(i, options.size, SignShape),
-                ) { Text("$miles mi") }
+        // The sections scroll and the button stays put: a bottom sheet doesn't scroll its
+        // content itself, and at a larger font size the button went off the bottom.
+        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+            SheetLabel(if (ui.mode == MapMode.MTB) "Trail systems within" else "Trails within")
+            val options = radiusOptions(ui.mode)
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                options.forEachIndexed { i, miles ->
+                    SegmentedButton(
+                        selected = ui.radiusMiles.roundToInt() == miles,
+                        onClick = { filters.setRadiusMiles(miles) },
+                        shape = SegmentedButtonDefaults.itemShape(i, options.size, SignShape),
+                    ) { Text("$miles mi") }
+                }
             }
-        }
 
-        SheetLabel("Minimum length")
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            LENGTH_OPTIONS.forEach { (label, miles) ->
-                FilterChip(
-                    selected = ui.minLengthMiles == miles,
-                    onClick = { filters.setMinLength(miles) },
-                    label = { Text(label) },
-                )
-            }
-        }
-
-        SheetLabel("Surface")
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            SHOWN_SURFACES.forEach { surface ->
-                FilterChip(
-                    selected = surface in ui.selectedSurfaces,
-                    onClick = { filters.toggleSurface(surface) },
-                    label = { Text(surface.label) },
-                    leadingIcon = {
-                        Box(Modifier.size(12.dp).clip(CircleShape).background(surface.color))
-                    },
-                )
-            }
-        }
-
-        SheetLabel("Use")
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(
-                selected = UseType.WALK in ui.selectedUses,
-                onClick = { filters.toggleUse(UseType.WALK) },
-                label = { Text("Walk") },
-                leadingIcon = { Icon(Icons.Filled.DirectionsWalk, null, Modifier.size(FilterChipDefaults.IconSize)) },
-            )
-            FilterChip(
-                selected = UseType.BIKE in ui.selectedUses,
-                onClick = { filters.toggleUse(UseType.BIKE) },
-                label = { Text("Bike") },
-                leadingIcon = { Icon(Icons.Filled.DirectionsBike, null, Modifier.size(FilterChipDefaults.IconSize)) },
-            )
-            FilterChip(
-                selected = UseType.HORSE in ui.selectedUses,
-                onClick = { filters.toggleUse(UseType.HORSE) },
-                label = { Text("Horse") },
-                leadingIcon = { Icon(HorseIcon, null, Modifier.size(FilterChipDefaults.IconSize)) },
-            )
-        }
-
-        // Trails built for horses (purple on the map), as opposed to multi-use trails that
-        // horses may also use, which the Horse chip above covers.
-        SheetLabel("Horse trails")
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            HorseTrailFilter.entries.forEach { f ->
-                FilterChip(
-                    selected = ui.horseTrails == f,
-                    onClick = { filters.setHorseTrails(f) },
-                    label = { Text(f.label) },
-                )
-            }
-        }
-
-        // Your rides, matched from myvitals: "Not yet" is the one for finding somewhere new.
-        if (ui.recorded.isNotEmpty()) {
-            SheetLabel("Your rides")
+            SheetLabel("Minimum length")
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                RiddenFilter.entries.forEach { f ->
+                LENGTH_OPTIONS.forEach { (label, miles) ->
                     FilterChip(
-                        selected = ui.ridden == f,
-                        onClick = { filters.setRidden(f) },
-                        label = { Text(if (f == RiddenFilter.NOT_YET) "Not ridden yet" else f.label) },
+                        selected = ui.minLengthMiles == miles,
+                        onClick = { filters.setMinLength(miles) },
+                        label = { Text(label) },
                     )
                 }
             }
-        }
 
-        Spacer(Modifier.height(12.dp))
-        HorizontalDivider()
-        // Auto-load refetches trails as you pan. On by default; the switch lets heavy map
-        // browsing stay off the public Overpass API when you don't want it.
-        Row(Modifier.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text("Load trails as I pan", style = MaterialTheme.typography.bodyLarge)
-                Text(
-                    "Off = use “Search this area” instead",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+            // Chips fill only when narrowed: every surface on is the default and reads as nothing
+            // chosen, and a tap on one then picks it (see TrailsViewModel.toggleSurface). Six
+            // filled chips on the default sheet looked like six active filters.
+            val anySurface = SHOWN_SURFACES.all { it in ui.selectedSurfaces }
+            SheetLabel("Surface")
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                SHOWN_SURFACES.forEach { surface ->
+                    FilterChip(
+                        selected = !anySurface && surface in ui.selectedSurfaces,
+                        onClick = { filters.toggleSurface(surface) },
+                        label = { Text(surface.label) },
+                        leadingIcon = {
+                            Box(Modifier.size(12.dp).clip(CircleShape).background(surface.color))
+                        },
+                    )
+                }
+            }
+
+            val anyUse = UseType.entries.all { it in ui.selectedUses }
+            SheetLabel("Use")
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(
+                    selected = !anyUse && UseType.WALK in ui.selectedUses,
+                    onClick = { filters.toggleUse(UseType.WALK) },
+                    label = { Text("Walk") },
+                    leadingIcon = { Icon(Icons.Filled.DirectionsWalk, null, Modifier.size(FilterChipDefaults.IconSize)) },
+                )
+                FilterChip(
+                    selected = !anyUse && UseType.BIKE in ui.selectedUses,
+                    onClick = { filters.toggleUse(UseType.BIKE) },
+                    label = { Text("Bike") },
+                    leadingIcon = { Icon(Icons.Filled.DirectionsBike, null, Modifier.size(FilterChipDefaults.IconSize)) },
+                )
+                FilterChip(
+                    selected = !anyUse && UseType.HORSE in ui.selectedUses,
+                    onClick = { filters.toggleUse(UseType.HORSE) },
+                    label = { Text("Horse") },
+                    leadingIcon = { Icon(HorseIcon, null, Modifier.size(FilterChipDefaults.IconSize)) },
                 )
             }
-            Switch(checked = ui.autoLoadOnPan, onCheckedChange = filters.setAutoLoad)
+
+            // Trails built for horses (purple on the map), as opposed to multi-use trails that
+            // horses may also use, which the Horse chip above covers.
+            SheetLabel("Horse trails")
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                HorseTrailFilter.entries.forEach { f ->
+                    FilterChip(
+                        selected = ui.horseTrails == f,
+                        onClick = { filters.setHorseTrails(f) },
+                        label = { Text(f.label) },
+                    )
+                }
+            }
+
+            // Your rides, matched from myvitals: "Not yet" is the one for finding somewhere new.
+            if (ui.recorded.isNotEmpty()) {
+                SheetLabel("Your rides")
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    RiddenFilter.entries.forEach { f ->
+                        FilterChip(
+                            selected = ui.ridden == f,
+                            onClick = { filters.setRidden(f) },
+                            label = { Text(f.label) },
+                        )
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(12.dp))
+            HorizontalDivider()
+            // Auto-load refetches trails as you pan. On by default; the switch lets heavy map
+            // browsing stay off the public Overpass API when you don't want it.
+            Row(Modifier.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("Load trails as I pan", style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        "When off, tap Search this area to load trails.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Switch(checked = ui.autoLoadOnPan, onCheckedChange = filters.setAutoLoad)
+            }
         }
+        Spacer(Modifier.height(12.dp))
         SignButton(onClick = onDone, modifier = Modifier.fillMaxWidth()) {
-            val n = ui.filtered.size
-            Text(if (n == 1) "Show 1 trail" else "Show $n trails")
+            Text(if (count == 1) "Show 1 trail" else "Show $count trails")
         }
     }
 }

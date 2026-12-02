@@ -72,7 +72,7 @@ enum class TrailSort(val label: String) {
 }
 
 /** Filters sheet: every trail, only ones you've ridden, or only ones you haven't yet. */
-enum class RiddenFilter(val label: String) { ANY("Any"), RIDDEN("Ridden"), NOT_YET("Not yet") }
+enum class RiddenFilter(val label: String) { ANY("All"), RIDDEN("Ridden"), NOT_YET("Not ridden yet") }
 
 /** Map layers drawn from your myvitals activity, toggled in the Layers menu. */
 enum class YouLayer(val label: String, val default: Boolean) {
@@ -1566,16 +1566,26 @@ class TrailsViewModel(app: Application) : AndroidViewModel(app) {
     /** Clear the one-shot focus target after the map has animated to it. */
     fun consumeFocus() = _state.update { it.copy(focusTarget = null) }
 
+    /**
+     * Surface and use chips pick rather than toggle off. With everything on (the default,
+     * drawn as nothing chosen) a tap narrows to that one; another tap adds a second; tapping
+     * the last one chosen goes back to everything. The old toggle meant that tapping "Gravel"
+     * on the default sheet hid gravel. Untagged surfaces ride along only with the default.
+     */
     fun toggleSurface(s: SurfaceType) = _state.update {
-        val next = it.selectedSurfaces.toMutableSet().apply { if (!add(s)) remove(s) }
-        it.copy(selectedSurfaces = next)
+        it.copy(selectedSurfaces = pick(it.selectedSurfaces, s, TrailsUiState().selectedSurfaces))
+    }
+
+    private fun <T> pick(current: Set<T>, tapped: T, all: Set<T>): Set<T> = when {
+        current == all -> setOf(tapped)
+        tapped in current -> (current - tapped).ifEmpty { all }
+        else -> current + tapped
     }
 
     fun setHorseTrails(f: HorseTrailFilter) = _state.update { it.copy(horseTrails = f) }
 
     fun toggleUse(u: UseType) = _state.update {
-        val next = it.selectedUses.toMutableSet().apply { if (!add(u)) remove(u) }
-        it.copy(selectedUses = next)
+        it.copy(selectedUses = pick(it.selectedUses, u, TrailsUiState().selectedUses))
     }
 
     // --- Your activity, from myvitals ---------------------------------------------------------

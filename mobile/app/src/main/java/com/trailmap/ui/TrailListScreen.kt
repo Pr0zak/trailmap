@@ -112,7 +112,7 @@ internal fun TrailListContent(
 
     // Same bar and sheet as the map, so the two screens filter the same way.
     var showFilters by remember { mutableStateOf(false) }
-    if (showFilters) FilterSheet(ui, filters, onDismiss = { showFilters = false })
+    if (showFilters) FilterSheet(ui, filters, onDismiss = { showFilters = false }, count = trails.size)
 
     Scaffold(
         topBar = {
