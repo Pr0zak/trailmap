@@ -292,7 +292,7 @@ internal fun OfflineContent(
                     } else {
                         val minZoom = max(10.0, floor(vb.zoom)).coerceAtMost(MAX_TILE_ZOOM).toInt()
                         "About ${formatCount(tileCount(vb.north, vb.south, vb.east, vb.west, minZoom, MAX_TILE_ZOOM.toInt()))} " +
-                            "map tiles at zoom $minZoom–${MAX_TILE_ZOOM.toInt()}, and the trails of the states it touches"
+                            "map tiles at zoom $minZoom–${MAX_TILE_ZOOM.toInt()}, plus its states' trails"
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

@@ -181,11 +181,15 @@ internal fun TrailListContent(
                     listState.scrollToItem(0)
                 }
             }
-            SortChip(
-                ui.sort, onSetSort, Modifier.padding(start = 12.dp, end = 12.dp, top = 8.dp),
-                // "Last ridden" only means something once there are rides to go by.
-                options = TrailSort.entries.filter { it != TrailSort.LAST_RIDDEN || ui.recorded.isNotEmpty() },
-            )
+            // MTB mode lists systems nearest first and their trails inside them (clusterTrailSystems),
+            // so the sort has nothing to act on there; the chip used to show and do nothing.
+            if (ui.mode != MapMode.MTB) {
+                SortChip(
+                    ui.sort, onSetSort, Modifier.padding(start = 12.dp, end = 12.dp, top = 8.dp),
+                    // "Last ridden" only means something once there are rides to go by.
+                    options = TrailSort.entries.filter { it != TrailSort.LAST_RIDDEN || ui.recorded.isNotEmpty() },
+                )
+            }
 
             when {
                 ui.loading && trails.isEmpty() -> Box(Modifier.fillMaxSize(), Alignment.Center) {

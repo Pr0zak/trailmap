@@ -90,6 +90,7 @@ import com.trailmap.data.DifficultyTier
 import com.trailmap.data.UseType
 import kotlin.math.roundToInt
 import com.trailmap.ui.theme.StarGoldOnBand
+import com.trailmap.data.SurfaceType
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -269,8 +270,10 @@ internal fun TrailDetailContent(
                     )
                 }
 
-                // The map's rating, or yours: many trails carry none (Smithville Lake).
-                if (trail.userLevel != null || trail.level != null || UseType.BIKE in trail.uses) {
+                // The map's rating, or yours: many trails carry none (Smithville Lake). Offered on
+                // unpaved bike trails only; "No level on the map · Set level" on a paved greenway
+                // made it look incomplete.
+                if (trail.userLevel != null || trail.level != null || (UseType.BIKE in trail.uses && trail.surface != SurfaceType.PAVED)) {
                     LevelRow(trail, onSetLevel)
                 }
 

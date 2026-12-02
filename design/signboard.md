@@ -35,7 +35,8 @@ short painted rectangles. Road and recreation signs are set in Highway Gothic.
 | Band | `#17291F` | `#1F2B22` | the signboard at the top of a screen (`inverseSurface`) |
 | Muted | `#525B52` | `#B9C3B7` | secondary text |
 | Hairline | `#C7CEC3` | `#333F35` | dividers, card outlines |
-| Star gold | `#A9780E` | `#E8C27A` | the saved star only (the pin from the app icon) |
+| Star gold | `#A9780E` | `#E8C27A` | the saved star only (the pin from the app icon); on a band, the night gold in both themes |
+| Sage | `#D8E3D6` | `#2A3A2E` | `primaryContainer`: one meaning, something that needs your attention now (an offer to accept, a download in progress); never a disc behind an icon or a number |
 
 Data colours (surfaces, levels, "you" blue, conditions) are unchanged.
 

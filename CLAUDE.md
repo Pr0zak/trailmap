@@ -116,5 +116,5 @@ The `default` (non-Google) system image has **no Play Services**, so fused locat
 
 ## Known follow-ups / ideas
 - Outside the installed states, pan-loading still hits the public Overpass API. The brakes are the coverage gate, the debounce, request cancellation, the minimum gap, the 429 cooldown, and the "Load trails as I pan" switch. Near an uninstalled neighbour, circles centred in a tile that isn't fully inside installed states still go to Overpass.
-- Map tap uses queryRenderedFeatures + a nearest-trail peek-card fallback.
+- Map tap queries a padded box around the tap with `queryRenderedFeatures`, in two passes (30 px, then 24 dp each way), amenities first, then trailhead dots, then trails; nothing in either box clears the selection. There is no nearest-trail fallback (the old note here said there was).
 - The Trails list header still reads "within N mi" from the radius *chip*, which is a floor — a zoomed-out pan may have fetched a wider circle than the chip says.

@@ -130,7 +130,7 @@ internal fun DiagnosticsContent(
         },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
-            LastLoadSummary(parsed, Modifier.padding(horizontal = 12.dp))
+            LastLoadSummary(parsed, Modifier.padding(start = 12.dp, end = 12.dp, top = 12.dp))
             Row(
                 Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),

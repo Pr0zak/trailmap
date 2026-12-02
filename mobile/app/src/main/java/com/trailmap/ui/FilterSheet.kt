@@ -151,14 +151,15 @@ fun TrailSearchBar(
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
+                // Clear sits beside the toggle rather than replacing it: with a query typed, All / MTB
+                // used to vanish, so an empty result never said which mode it was empty in.
                 if (ui.query.isNotEmpty()) {
                     IconButton(onClick = { filters.setQuery("") }) {
                         Icon(Icons.Filled.Clear, contentDescription = "Clear search")
                     }
-                } else {
-                    // 48 dp tall: the touch target Android asks for; the old 36 dp was a miss zone.
-                    ModeToggle(ui.mode, filters.setMode, Modifier.width(120.dp).height(48.dp))
                 }
+                // 48 dp tall: the touch target Android asks for; the old 36 dp was a miss zone.
+                ModeToggle(ui.mode, filters.setMode, Modifier.width(120.dp).height(48.dp))
                 IconButton(onClick = onOpenFilters) {
                     val count = activeFilterCount(ui)
                     BadgedBox(badge = { if (count > 0) Badge { Text("$count") } }) {
