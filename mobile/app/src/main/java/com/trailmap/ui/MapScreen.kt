@@ -97,6 +97,10 @@ import org.maplibre.android.style.layers.LineLayer
 import org.maplibre.android.style.layers.Property
 import org.maplibre.android.style.layers.PropertyFactory
 import org.maplibre.android.style.sources.GeoJsonSource
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.ui.semantics.Role
 
 private const val SRC_TRAILS = "trails"
 private const val LAYER_TRAILS = "trails-line"
@@ -626,12 +630,15 @@ internal fun BoxScope.MapOverlays(
                 Modifier.fillMaxWidth().padding(start = 8.dp, end = 16.dp),
                 verticalAlignment = Alignment.Bottom,
             ) {
-                // color key — difficulty (MTB) or surface (ALL)
+                // Colour key: its header names the key and swaps it; while a peek card is up
+                // the legend folds to that header, so the card and the trail stay in view.
                 MapLegend(
                     colorBy = ui.colorBy, dark = dark,
                     mtbContext = if (ui.mode == MapMode.MTB) (if (ui.mtbGravel) MtbContext.GRAVEL else MtbContext.GREY) else null,
                     ridden = ui.showRidden && ui.visits.isNotEmpty(),
                     tracks = ui.showTracks && ui.recorded.isNotEmpty(),
+                    collapsed = selectedTrail != null || selectedCondition != null || selectedAmenity != null,
+                    onSwap = { onSetColorBy(if (ui.colorBy == ColorBy.DIFFICULTY) ColorBy.SURFACE else ColorBy.DIFFICULTY) },
                 )
                 Spacer(Modifier.weight(1f))
                 MapButtons(ui, onSetTheme, onOpenOffline, onRecenter, onSetLayer, onOpenMyVitals, onSetAmenities, onSetColorBy, onSetMtbGravel)
@@ -837,6 +844,10 @@ private fun MapLegend(
     modifier: Modifier = Modifier,
     ridden: Boolean = false,
     tracks: Boolean = false,
+    /** Fold to the header row: a peek card is up and the map under it matters more than the key. */
+    collapsed: Boolean = false,
+    /** Tap on the header: colour by the other key. */
+    onSwap: () -> Unit = {},
 ) {
     Surface(
         modifier = modifier,
@@ -845,9 +856,26 @@ private fun MapLegend(
         shadowElevation = 2.dp,
     ) {
         Column {
-            LegendColors(colorBy, dark, mtbContext)
+            // The header says which key is drawn and is the switch to the other one, so the
+            // key is never a menu away: the review found it three taps deep behind an icon.
+            val other = if (colorBy == ColorBy.DIFFICULTY) ColorBy.SURFACE else ColorBy.DIFFICULTY
+            Row(
+                Modifier
+                    .clickable(onClickLabel = "Colour by ${other.label}", role = Role.Button, onClick = onSwap)
+                    .heightIn(min = 40.dp)
+                    .padding(start = 10.dp, end = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(colorBy.label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurface)
+                Spacer(Modifier.size(6.dp))
+                Icon(
+                    Icons.Filled.SwapHoriz, contentDescription = null,
+                    Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            if (!collapsed) LegendColors(colorBy, dark, mtbContext)
             // Your layers get a second line, so the colour key above keeps its width.
-            if (ridden || tracks) {
+            if (!collapsed && (ridden || tracks)) {
                 Row(
                     Modifier.padding(start = 10.dp, end = 10.dp, bottom = 6.dp),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -882,7 +910,7 @@ private fun LegendColors(colorBy: ColorBy, dark: Boolean, mtbContext: MtbContext
     if (colorBy == ColorBy.DIFFICULTY) {
         // Six levels in three rows of two, easiest first: a row of three crowded the map buttons.
         Column(
-            Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+            Modifier.padding(start = 10.dp, end = 10.dp, bottom = 8.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             DifficultyTier.entries.chunked(2).forEach { row ->
@@ -912,7 +940,7 @@ private fun LegendColors(colorBy: ColorBy, dark: Boolean, mtbContext: MtbContext
         }
     } else {
         Row(
-            Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+            Modifier.padding(start = 10.dp, end = 10.dp, bottom = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {

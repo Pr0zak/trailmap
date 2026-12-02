@@ -28,6 +28,7 @@ import com.trailmap.data.RideMatchTest
 import com.trailmap.data.TrackIndex
 import com.trailmap.data.TrailStatus
 import com.trailmap.data.TrailVisits
+import com.trailmap.ui.ColorBy
 import com.trailmap.ui.MapMode
 import com.trailmap.ui.MyVitalsUi
 import com.trailmap.ui.TrailsUiState
@@ -143,6 +144,7 @@ object Samples {
 
     val uiMtb = ui.copy(
         mode = MapMode.MTB,
+        colorBy = ColorBy.DIFFICULTY,
         radiusMeters = (25 * 1609.344).toInt(),
         trails = trails.filter { it.level != null },
         trailsVersion = 2,

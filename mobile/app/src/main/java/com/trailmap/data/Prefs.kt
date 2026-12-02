@@ -22,11 +22,20 @@ class Prefs(context: Context) {
         sp.edit().putString(KEY_MAP_THEME, value).apply()
     }
 
-    /** One of "DIFFICULTY" | "SURFACE": what the map's trail lines are coloured by. */
-    fun colorBy(): String = sp.getString(KEY_COLOR_BY, "DIFFICULTY") ?: "DIFFICULTY"
+    /**
+     * What the map's trail lines are coloured by, "DIFFICULTY" or "SURFACE", kept per mode:
+     * ALL opens on surface, the question the app exists for; MTB on difficulty. One global key,
+     * as before 0.30.0, meant a first launch drew every unrated greenway grey under a seven-row
+     * difficulty legend. The old global value, if one was saved, seeds the MTB key only.
+     */
+    fun colorBy(mtb: Boolean): String {
+        sp.getString(if (mtb) KEY_COLOR_BY_MTB else KEY_COLOR_BY_ALL, null)?.let { return it }
+        if (mtb) sp.getString(KEY_COLOR_BY_LEGACY, null)?.let { return it }
+        return if (mtb) "DIFFICULTY" else "SURFACE"
+    }
 
-    fun setColorBy(value: String) {
-        sp.edit().putString(KEY_COLOR_BY, value).apply()
+    fun setColorBy(mtb: Boolean, value: String) {
+        sp.edit().putString(if (mtb) KEY_COLOR_BY_MTB else KEY_COLOR_BY_ALL, value).apply()
     }
 
     /** Refetch trails automatically as the map is panned. Defaults on. */
@@ -72,7 +81,9 @@ class Prefs(context: Context) {
     private companion object {
         const val KEY_SAVED = "saved_trail_ids"
         const val KEY_MAP_THEME = "map_theme"
-        private const val KEY_COLOR_BY = "color_by"
+        private const val KEY_COLOR_BY_LEGACY = "color_by"
+        private const val KEY_COLOR_BY_ALL = "color_by_all"
+        private const val KEY_COLOR_BY_MTB = "color_by_mtb"
         const val KEY_AUTO_LOAD = "auto_load_on_pan"
         const val KEY_ENDPOINT = "preferred_endpoint"
         const val KEY_RIDES = "rides"

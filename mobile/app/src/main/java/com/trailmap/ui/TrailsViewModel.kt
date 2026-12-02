@@ -160,7 +160,8 @@ data class TrailsUiState(
     val showSavedOnly: Boolean = false,
     val sort: TrailSort = TrailSort.DISTANCE,
     val mapTheme: MapTheme = MapTheme.SYSTEM,
-    val colorBy: ColorBy = ColorBy.DIFFICULTY,
+    /** The current mode's colour key (ALL opens on surface, MTB on difficulty; each remembered). */
+    val colorBy: ColorBy = ColorBy.SURFACE,
     /** When set, the map recenters here (e.g. tapping a trail-system header); consume after use. */
     val focusTarget: CameraTarget? = null,
     /** The trail the user tapped on the map (peek card + highlight); null = nothing selected. */
@@ -395,7 +396,7 @@ class TrailsViewModel(app: Application) : AndroidViewModel(app) {
             radiusMeters = DEFAULT_ALL_RADIUS,
             savedIds = prefs.savedIds(),
             mapTheme = runCatching { MapTheme.valueOf(prefs.mapTheme()) }.getOrDefault(MapTheme.SYSTEM),
-            colorBy = runCatching { ColorBy.valueOf(prefs.colorBy()) }.getOrDefault(ColorBy.DIFFICULTY),
+            colorBy = colorByFor(MapMode.ALL),
             rides = prefs.rides(),
             autoLoadOnPan = prefs.autoLoadOnPan(),
             showRidden = prefs.layer(YouLayer.RIDDEN.name, YouLayer.RIDDEN.default),
@@ -873,6 +874,13 @@ class TrailsViewModel(app: Application) : AndroidViewModel(app) {
     fun setRadiusMiles(miles: Int) = setRadius(milesToMeters(miles))
 
     /** Switch ALL ↔ MTB. MTB defaults to a wide 25-mi radius; ALL to ~5 mi. */
+    /** The colour key saved for [mode]: surface in ALL and difficulty in MTB unless changed there. */
+    private fun colorByFor(mode: MapMode): ColorBy {
+        val mtb = mode == MapMode.MTB
+        return runCatching { ColorBy.valueOf(prefs.colorBy(mtb)) }
+            .getOrDefault(if (mtb) ColorBy.DIFFICULTY else ColorBy.SURFACE)
+    }
+
     fun setMode(mode: MapMode) {
         if (_state.value.mode == mode) return
         val radius = if (mode == MapMode.MTB) milesToMeters(25) else DEFAULT_ALL_RADIUS
@@ -885,6 +893,7 @@ class TrailsViewModel(app: Application) : AndroidViewModel(app) {
         _state.update {
             it.copy(
                 mode = mode,
+                colorBy = colorByFor(mode),
                 radiusMeters = radius,
                 selectedTrailId = null,
                 trails = carried,
@@ -1529,7 +1538,7 @@ class TrailsViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Pick the app + basemap theme (persisted): follow the system, or force light/dark. */
     fun setColorBy(colorBy: ColorBy) = _state.update {
-        prefs.setColorBy(colorBy.name)
+        prefs.setColorBy(it.mode == MapMode.MTB, colorBy.name)
         it.copy(colorBy = colorBy)
     }
 
