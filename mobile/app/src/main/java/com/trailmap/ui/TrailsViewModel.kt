@@ -165,7 +165,7 @@ data class TrailsUiState(
     val focusTarget: CameraTarget? = null,
     /** The trail the user tapped on the map (peek card + highlight); null = nothing selected. */
     val selectedTrailId: String? = null,
-    /** A ride whose trails are all highlighted on the map ("Show ride on map"). */
+    /** A ride whose trails are all highlighted on the map ("Show on map"). */
     val highlightedRideId: String? = null,
     /** User-built rides (named trail collections with summed length). */
     val rides: List<Ride> = emptyList(),

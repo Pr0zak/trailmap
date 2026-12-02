@@ -155,7 +155,7 @@ internal fun RideDetailContent(
                     ) {
                         Icon(Icons.Filled.Map, contentDescription = null, Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Show ride on map")
+                        Text("Show on map")
                     }
                 }
             }

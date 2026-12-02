@@ -14,6 +14,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.TopAppBarColors
@@ -95,6 +96,26 @@ fun SignOutlinedButton(
     contentPadding = contentPadding,
     content = content,
 )
+
+/**
+ * A progress bar whose track can be seen. The theme sets `primary` *and* `secondaryContainer`
+ * to ink, and Material's bar fills with the first and tracks with the second, so a bare
+ * `LinearProgressIndicator` drew fill and track in one colour: the download bars read as a
+ * solid line with a notch, and the map's loading strip as a static rule. A translucent ink
+ * track reads on the white plate, the sage card and the grey card alike, in both themes
+ * (fill against track 5:1 or better, track against any of those grounds about 1.6:1).
+ * Null [progress] is the indeterminate bar.
+ */
+@Composable
+fun SignProgress(progress: (() -> Float)? = null, modifier: Modifier = Modifier) {
+    val fill = MaterialTheme.colorScheme.primary
+    val track = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.25f)
+    if (progress == null) {
+        LinearProgressIndicator(modifier = modifier, color = fill, trackColor = track)
+    } else {
+        LinearProgressIndicator(progress = progress, modifier = modifier, color = fill, trackColor = track)
+    }
+}
 
 /**
  * A painted blaze — the short rectangle marked on a tree to say which trail this is — in the

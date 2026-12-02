@@ -30,7 +30,6 @@ import androidx.compose.material3.ElevatedButton
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
 import androidx.compose.material.icons.filled.Star
@@ -365,27 +364,34 @@ fun MapScreen(
                         }
                         map.addOnMapClickListener { ll ->
                             // Query a padded box around the tap (not a single pixel) so tapping
-                            // NEAR a thin trail line still selects it.
+                            // NEAR a thin trail line still selects it. Two passes: a tight box
+                            // first, so beside a parking icon or in a dense trail system the
+                            // nearest thing wins; then a thumb-sized one (24 dp each way) for a
+                            // tap that missed outright. The box is in screen pixels, and the
+                            // single 30 px pass this replaced was ~11 dp on the Pixel 9a — a
+                            // thin line outdoors took several tries.
                             val pt = map.projection.toScreenLocation(ll)
-                            val tol = 30f
-                            val box = android.graphics.RectF(pt.x - tol, pt.y - tol, pt.x + tol, pt.y + tol)
-                            // An amenity icon sits on top of the trails, so it wins.
-                            val amen = map.queryRenderedFeatures(box, LAYER_AMENITIES, LAYER_AMENITY_PARKING).firstOrNull()
-                            if (amen != null && amen.hasProperty("id")) {
-                                vm.selectAmenity(amen.getStringProperty("id"))
-                                return@addOnMapClickListener true
-                            }
-                            // A trailhead dot sits on top of the trails around it, so it wins.
-                            val head = map.queryRenderedFeatures(box, LAYER_CONDITIONS).firstOrNull()
-                            if (head != null && head.hasProperty("id")) {
-                                vm.selectCondition(head.getNumberProperty("id").toLong())
-                                return@addOnMapClickListener true
-                            }
-                            val f = map.queryRenderedFeatures(box, LAYER_TRAILS).firstOrNull()
-                                ?: map.queryRenderedFeatures(box, LAYER_CONTEXT_GRAVEL, LAYER_CONTEXT).firstOrNull()
-                            val id = f?.takeIf { it.hasProperty("id") }?.getStringProperty("id")
-                            if (id != null) {
+                            fun pick(tol: Float): Boolean {
+                                val box = android.graphics.RectF(pt.x - tol, pt.y - tol, pt.x + tol, pt.y + tol)
+                                // An amenity icon sits on top of the trails, so it wins.
+                                val amen = map.queryRenderedFeatures(box, LAYER_AMENITIES, LAYER_AMENITY_PARKING).firstOrNull()
+                                if (amen != null && amen.hasProperty("id")) {
+                                    vm.selectAmenity(amen.getStringProperty("id"))
+                                    return true
+                                }
+                                // A trailhead dot sits on top of the trails around it, so it wins.
+                                val head = map.queryRenderedFeatures(box, LAYER_CONDITIONS).firstOrNull()
+                                if (head != null && head.hasProperty("id")) {
+                                    vm.selectCondition(head.getNumberProperty("id").toLong())
+                                    return true
+                                }
+                                val f = map.queryRenderedFeatures(box, LAYER_TRAILS).firstOrNull()
+                                    ?: map.queryRenderedFeatures(box, LAYER_CONTEXT_GRAVEL, LAYER_CONTEXT).firstOrNull()
+                                val id = f?.takeIf { it.hasProperty("id") }?.getStringProperty("id") ?: return false
                                 vm.selectTrail(id) // highlight + show the peek card
+                                return true
+                            }
+                            if (pick(TAP_TIGHT_PX) || pick(TAP_WIDE_DP * resources.displayMetrics.density)) {
                                 true
                             } else {
                                 vm.clearSelection() // tap empty map → deselect
@@ -507,7 +513,7 @@ internal fun BoxScope.MapOverlays(
                 )
             }
 
-            // "Show ride on map" banner: which ride is highlighted, and how many of its
+            // "Show on map" (a ride) banner: which ride is highlighted, and how many of its
             // trails are loaded yet (the rest arrive as the map loads that area).
             ui.highlightedRideId?.let { rid -> (ui.rides + listOfNotNull(ui.previewRide)).firstOrNull { it.id == rid } }?.let { ride ->
                 val shown = ride.trails.count { t -> ui.trails.any { it.id == t.id } || ui.previewTrails.any { it.id == t.id } }
@@ -572,7 +578,7 @@ internal fun BoxScope.MapOverlays(
                     Row(Modifier.padding(start = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f, fill = false).padding(vertical = 8.dp)) {
                             Text(
-                                "Get ${st.name} trails on this phone",
+                                "Add ${st.name} trails to this phone",
                                 style = MaterialTheme.typography.labelLarge,
                             )
                             Text(
@@ -584,7 +590,7 @@ internal fun BoxScope.MapOverlays(
                         TextButton(
                             onClick = { onGetPackState(st.slug) },
                             colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.inverseOnSurface),
-                        ) { Text("Get") }
+                        ) { Text("Add") }
                         IconButton(onClick = onDismissPackSuggestion) {
                             Icon(Icons.Filled.Close, contentDescription = "Not now")
                         }
@@ -965,6 +971,10 @@ private enum class MtbContext { GREY, GRAVEL }
 
 /** "lvl" for a piece with no rating while lines are coloured by difficulty. */
 private const val UNRATED = "UNRATED"
+
+/** Map tap hit box: a tight pass in screen pixels, then a thumb-sized pass in dp (see the click listener). */
+private const val TAP_TIGHT_PX = 30f
+private const val TAP_WIDE_DP = 24f
 
 /** Unrated trails while colouring by difficulty, as (light, dark): a neutral grey no level uses. */
 private val UNRATED_LINE_COLOR = 0xFF8A8A8A to 0xFF9E9E9E

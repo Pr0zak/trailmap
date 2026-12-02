@@ -176,7 +176,7 @@ private fun LastLoadSummary(lines: List<LogLine>, modifier: Modifier = Modifier)
             SummaryItem(ms?.let { "%.1f s".format(it / 1000.0) } ?: "—", "last load")
             SummaryItem(trails ?: "—", "trails")
             SummaryItem(mirror?.removePrefix("overpass.")?.removePrefix("maps.") ?: "—", "mirror")
-            SummaryItem("${lines.count { it.error }}", "errors")
+            lines.count { it.error }.let { SummaryItem("$it", if (it == 1) "error" else "errors") }
         }
     }
 }

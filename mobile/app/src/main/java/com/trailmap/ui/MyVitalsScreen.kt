@@ -30,6 +30,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -255,7 +256,7 @@ private fun ConnectForm(ui: TrailsUiState, onConnect: (String, String) -> Unit) 
             modifier = Modifier.fillMaxWidth(),
         ) {
             if (busy) {
-                CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
+                CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = LocalContentColor.current)
                 Spacer(Modifier.width(8.dp))
                 Text("Connecting…")
             } else {
@@ -332,7 +333,7 @@ private fun OfferCard(offer: MyVitalsOffer, busy: Boolean, error: String?, onAcc
                 Spacer(Modifier.width(4.dp))
                 SignButton(onClick = onAccept, enabled = !busy) {
                     if (busy) {
-                        CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                        CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = LocalContentColor.current)
                         Spacer(Modifier.width(8.dp))
                         Text("Connecting…")
                     } else {
@@ -398,7 +399,7 @@ private fun Connected(
             Spacer(Modifier.size(8.dp))
             SignButton(onClick = onSync, enabled = !v.syncing) {
                 if (v.syncing) {
-                    CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
+                    CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = LocalContentColor.current)
                 } else {
                     Icon(Icons.Filled.Sync, contentDescription = null, Modifier.size(18.dp))
                 }

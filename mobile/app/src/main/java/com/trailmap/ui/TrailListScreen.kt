@@ -349,7 +349,7 @@ internal fun SystemHeader(system: TrailSystem, ridden: Int? = null, condition: T
                 if (condition != null) ConditionLine(condition, Modifier.padding(top = 4.dp))
             }
             LevelRangeChip(system.levelMin, system.levelMax)
-            TextButton(onClick = onClick) { Text("Map") }
+            TextButton(onClick = onClick) { Text("Show on map") }
         }
     }
 }

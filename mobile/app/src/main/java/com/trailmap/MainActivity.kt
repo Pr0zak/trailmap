@@ -148,7 +148,7 @@ private fun TrailmapRoot(vm: TrailsViewModel) {
 
     // Jump to the map from a detail screen. Popping back to it — rather than navigating with
     // restoreState — matters: the Map tab's saved state is the stack that led here, so
-    // navigating "to" it re-opened the very screen the user had just left, and View on map
+    // navigating "to" it re-opened the very screen the user had just left, and Show on map
     // appeared to do nothing.
     fun showMap() {
         if (!nav.popBackStack(Tab.Map.route, inclusive = false)) nav.navigate(Tab.Map.route)

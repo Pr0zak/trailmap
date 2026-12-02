@@ -22,7 +22,7 @@ data class RideTrail(
     val mtbScale: Int? = null,
     /** [DifficultyTier] name; null on rides saved before it was recorded (then [mtbScale] decides). */
     val level: String? = null,
-    // Where the trail is, so "Show ride on map" can go there. Null on rides saved before
+    // Where the trail is, so "Show on map" can go there. Null on rides saved before
     // this was recorded; those still highlight once their trails are loaded.
     val lat: Double? = null,
     val lon: Double? = null,

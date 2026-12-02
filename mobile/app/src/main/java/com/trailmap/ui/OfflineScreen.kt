@@ -26,7 +26,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -479,7 +478,7 @@ private fun DownloadCard(area: OfflineAreaUi, onRetry: () -> Unit, onDelete: () 
 @Composable
 private fun ProgressLine(label: String, fraction: Float) {
     Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
-    LinearProgressIndicator(progress = { fraction }, modifier = Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 8.dp))
+    SignProgress(progress = { fraction }, modifier = Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 8.dp))
 }
 
 /**

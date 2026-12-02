@@ -367,7 +367,7 @@ private fun usesLine(uses: Set<UseType>): String {
 /** Trails with more ways than this are put in riding order off the main thread. */
 private const val SYNC_ORDER_MAX_PATHS = 200
 
-/** Zoom used when "View on map" centres a single trail. */
+/** Zoom used when "Show on map" centres a single trail. */
 private const val TRAIL_FOCUS_ZOOM = 14.0
 
 /** Time at [mph] — your own pace when there is one — else 10 mph by bike, 3 mph on foot. */
@@ -446,6 +446,7 @@ internal fun LevelPicker(trail: Trail, onPick: (DifficultyTier?) -> Unit, onDism
                     Row(
                         Modifier
                             .fillMaxWidth()
+                            .heightIn(min = 48.dp)
                             .clickable { onPick(tier) }
                             .padding(vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -568,6 +569,7 @@ private fun YourRidesHere(
             Row(
                 Modifier
                     .fillMaxWidth()
+                    .heightIn(min = 48.dp)
                     .clickable(
                         onClickLabel = if (expanded) "Collapse" else "Expand",
                         role = Role.Button,
@@ -801,7 +803,7 @@ private fun RoutePreview(trail: Trail, marker: () -> GeoPoint?, onShowOnMap: () 
             modifier = Modifier.align(Alignment.BottomEnd).padding(10.dp),
         ) {
             Text(
-                "View on map",
+                "Show on map",
                 style = MaterialTheme.typography.labelLarge,
                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
             )

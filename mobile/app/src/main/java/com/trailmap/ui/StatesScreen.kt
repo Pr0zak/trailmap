@@ -16,7 +16,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -178,7 +177,7 @@ internal fun PackSyncStatus(ui: TrailsUiState) {
                     if (dl.count > 1) "Downloading ${dl.state} (${dl.number} of ${dl.count})" else "Downloading ${dl.state}",
                     style = MaterialTheme.typography.labelLarge,
                 )
-                LinearProgressIndicator(
+                SignProgress(
                     progress = { if (dl.total > 0) (dl.done.toFloat() / dl.total).coerceIn(0f, 1f) else 0f },
                     modifier = Modifier.fillMaxWidth(),
                 )

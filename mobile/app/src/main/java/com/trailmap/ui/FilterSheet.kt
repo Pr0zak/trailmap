@@ -33,7 +33,6 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SegmentedButton
@@ -153,7 +152,8 @@ fun TrailSearchBar(
                         Icon(Icons.Filled.Clear, contentDescription = "Clear search")
                     }
                 } else {
-                    ModeToggle(ui.mode, filters.setMode, Modifier.width(120.dp).height(36.dp))
+                    // 48 dp tall: the touch target Android asks for; the old 36 dp was a miss zone.
+                    ModeToggle(ui.mode, filters.setMode, Modifier.width(120.dp).height(48.dp))
                 }
                 IconButton(onClick = onOpenFilters) {
                     val count = activeFilterCount(ui)
@@ -164,7 +164,7 @@ fun TrailSearchBar(
             }
             // Loading is a thin bar along the bar's bottom edge: visible, but it covers no
             // map and doesn't shift anything when it comes and goes.
-            if (showLoading && ui.loading) LinearProgressIndicator(Modifier.fillMaxWidth().height(3.dp))
+            if (showLoading && ui.loading) SignProgress(modifier = Modifier.fillMaxWidth().height(3.dp))
         }
     }
 }

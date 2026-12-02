@@ -353,7 +353,7 @@ fun AddToRideDialog(
                                     fontWeight = FontWeight.SemiBold,
                                 )
                                 Text(
-                                    "${ride.trails.size} trails",
+                                    if (ride.trails.size == 1) "1 trail" else "${ride.trails.size} trails",
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
